@@ -287,7 +287,7 @@ function MainApp() {
   } as CSSVars;
 
   return (
-    <main style={rootStyle} className="relative bg-[#02030a] text-white selection:bg-cyan-300 selection:text-[#02030a]">
+    <main style={rootStyle} className="relative overflow-x-hidden bg-[#02030a] text-white selection:bg-cyan-300 selection:text-[#02030a]">
       <DreamscapeBackground />
       <CustomCursor />
       <StickyNav />
@@ -408,6 +408,7 @@ function CustomCursor() {
 
 function StickyNav() {
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -415,32 +416,107 @@ function StickyNav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Lock body scroll when menu is open
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [menuOpen]);
+
+  const navLinks = [
+    { label: "About", href: "#about" },
+    { label: "Systems", href: "#services" },
+    { label: "Work", href: "#projects" },
+    { label: "Contact", href: "#contact" },
+  ];
+
   return (
-    <motion.header
-      initial={{ opacity: 0, y: -18 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8, ease: luxuryEase }}
-      className={`fixed top-0 left-0 right-0 z-[60] transition-all duration-500 ${
-        scrolled
-          ? "border-b border-white/[0.06] bg-[#02030a]/80 shadow-[0_4px_32px_rgba(0,0,0,0.4)] backdrop-blur-2xl"
-          : "bg-transparent"
-      }`}
-    >
-      <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 py-4 sm:px-8 lg:px-10">
-        <a href="#top" className="group flex items-center gap-3" aria-label="Ameego Labs home">
-          <BrandMark />
-          <span className="hidden text-xs font-semibold uppercase tracking-[0.42em] text-slate-200 sm:block">Ameego Labs</span>
-        </a>
-        <div className="hidden items-center gap-8 text-[11px] font-medium uppercase tracking-[0.28em] text-slate-400 md:flex">
-          <a className="transition hover:text-cyan-200" href="#about">About</a>
-          <a className="transition hover:text-cyan-200" href="#services">Systems</a>
-          <a className="transition hover:text-cyan-200" href="#projects">Work</a>
+    <>
+      <motion.header
+        initial={{ opacity: 0, y: -18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, ease: luxuryEase }}
+        className={`fixed top-0 left-0 right-0 z-[60] transition-all duration-500 ${
+          scrolled || menuOpen
+            ? "border-b border-white/[0.06] bg-[#02030a]/90 shadow-[0_4px_32px_rgba(0,0,0,0.4)] backdrop-blur-2xl"
+            : "bg-transparent"
+        }`}
+      >
+        <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 py-4 sm:px-8 lg:px-10">
+          <a href="#top" className="group flex items-center gap-3" aria-label="Ameego Labs home" onClick={() => setMenuOpen(false)}>
+            <BrandMark />
+            <span className="hidden text-xs font-semibold uppercase tracking-[0.42em] text-slate-200 sm:block">Ameego Labs</span>
+          </a>
+
+          {/* Desktop links */}
+          <div className="hidden items-center gap-8 text-[11px] font-medium uppercase tracking-[0.28em] text-slate-400 md:flex">
+            <a className="transition hover:text-cyan-200" href="#about">About</a>
+            <a className="transition hover:text-cyan-200" href="#services">Systems</a>
+            <a className="transition hover:text-cyan-200" href="#projects">Work</a>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {/* Desktop contact button */}
+            <a href="#contact" className="hidden rounded-full border border-white/12 px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-cyan-100 transition hover:border-cyan-200/60 hover:bg-cyan-200/10 md:block">
+              Contact
+            </a>
+
+            {/* Hamburger button — mobile only */}
+            <button
+              onClick={() => setMenuOpen(o => !o)}
+              className="relative flex h-10 w-10 flex-col items-center justify-center gap-[5px] rounded-xl border border-white/10 bg-white/5 backdrop-blur-xl md:hidden"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+            >
+              <motion.span animate={{ rotate: menuOpen ? 45 : 0, y: menuOpen ? 7 : 0 }} transition={{ duration: 0.3 }} className="h-[2px] w-5 rounded-full bg-slate-200 block" />
+              <motion.span animate={{ opacity: menuOpen ? 0 : 1, scaleX: menuOpen ? 0 : 1 }} transition={{ duration: 0.2 }} className="h-[2px] w-5 rounded-full bg-slate-200 block" />
+              <motion.span animate={{ rotate: menuOpen ? -45 : 0, y: menuOpen ? -7 : 0 }} transition={{ duration: 0.3 }} className="h-[2px] w-5 rounded-full bg-slate-200 block" />
+            </button>
+          </div>
         </div>
-        <a href="#contact" className="rounded-full border border-white/12 px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-cyan-100 transition hover:border-cyan-200/60 hover:bg-cyan-200/10">
-          Contact
-        </a>
-      </div>
-    </motion.header>
+      </motion.header>
+
+      {/* Mobile Menu Drawer */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.35, ease: luxuryEase }}
+            className="fixed inset-0 z-[55] flex flex-col items-center justify-center bg-[#02030a]/95 backdrop-blur-2xl md:hidden"
+          >
+            {/* Glow accents */}
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(34,211,238,0.08),transparent_60%)]" />
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_70%,rgba(139,92,246,0.08),transparent_60%)]" />
+
+            <nav className="relative flex flex-col items-center gap-2 w-full px-8">
+              {navLinks.map((link, i) => (
+                <motion.a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMenuOpen(false)}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 10 }}
+                  transition={{ duration: 0.3, delay: i * 0.07 }}
+                  className="w-full rounded-2xl border border-white/8 bg-white/[0.04] px-6 py-5 text-center text-2xl font-bold uppercase tracking-[0.08em] text-slate-100 transition hover:border-cyan-200/30 hover:bg-cyan-200/5 hover:text-cyan-200"
+                >
+                  {link.label}
+                </motion.a>
+              ))}
+            </nav>
+
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.35 }}
+              className="absolute bottom-10 text-[10px] uppercase tracking-[0.3em] text-slate-600"
+            >
+              Ameego Labs · Future Digital Engineering
+            </motion.p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
 
