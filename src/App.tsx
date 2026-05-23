@@ -287,9 +287,10 @@ function MainApp() {
   } as CSSVars;
 
   return (
-    <main style={rootStyle} className="relative overflow-clip bg-[#02030a] text-white selection:bg-cyan-300 selection:text-[#02030a]">
+    <main style={rootStyle} className="relative bg-[#02030a] text-white selection:bg-cyan-300 selection:text-[#02030a]">
       <DreamscapeBackground />
       <CustomCursor />
+      <StickyNav />
       <Hero />
       <About />
       <RecognitionUSP />
@@ -405,16 +406,27 @@ function CustomCursor() {
   );
 }
 
-function Hero() {
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.82]);
-  const y = useTransform(scrollYProgress, [0, 1], [0, 150]);
-  const opacity = useTransform(scrollYProgress, [0, 0.82], [1, 0]);
+function StickyNav() {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <section ref={sectionRef} id="top" className="relative z-10 min-h-screen px-5 py-5 sm:px-8 lg:px-10">
-      <motion.nav initial={{ opacity: 0, y: -18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: luxuryEase }} className="relative z-30 flex items-center justify-between">
+    <motion.header
+      initial={{ opacity: 0, y: -18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.8, ease: luxuryEase }}
+      className={`fixed top-0 left-0 right-0 z-[60] transition-all duration-500 ${
+        scrolled
+          ? "border-b border-white/[0.06] bg-[#02030a]/80 shadow-[0_4px_32px_rgba(0,0,0,0.4)] backdrop-blur-2xl"
+          : "bg-transparent"
+      }`}
+    >
+      <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 py-4 sm:px-8 lg:px-10">
         <a href="#top" className="group flex items-center gap-3" aria-label="Ameego Labs home">
           <BrandMark />
           <span className="hidden text-xs font-semibold uppercase tracking-[0.42em] text-slate-200 sm:block">Ameego Labs</span>
@@ -427,9 +439,21 @@ function Hero() {
         <a href="#contact" className="rounded-full border border-white/12 px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-cyan-100 transition hover:border-cyan-200/60 hover:bg-cyan-200/10">
           Contact
         </a>
-      </motion.nav>
+      </div>
+    </motion.header>
+  );
+}
 
-      <motion.div style={{ scale, y, opacity }} className="relative z-20 mx-auto flex min-h-[calc(100vh-84px)] max-w-[1500px] flex-col items-center justify-center text-center">
+function Hero() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
+  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.82]);
+  const y = useTransform(scrollYProgress, [0, 1], [0, 150]);
+  const opacity = useTransform(scrollYProgress, [0, 0.82], [1, 0]);
+
+  return (
+    <section ref={sectionRef} id="top" className="relative z-10 min-h-screen px-5 pb-16 sm:px-8 lg:px-10">
+      <motion.div style={{ scale, y, opacity }} className="relative z-20 mx-auto flex min-h-screen max-w-[1500px] flex-col items-center justify-center text-center pt-24 sm:pt-28">
         <HeroVisualSystem />
         <motion.div variants={stagger} initial="hidden" animate="visible" className="relative z-10 flex flex-col items-center">
           <motion.p variants={fadeUp} className="mb-5 text-xs font-semibold uppercase tracking-[0.62em] text-cyan-200/80 sm:text-sm">
@@ -639,26 +663,33 @@ function RecognitionMomentVisual() {
   return (
     <motion.div initial={{ opacity: 0, y: 40, scale: 0.96 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true, amount: 0.35 }} transition={{ duration: 1, ease: luxuryEase }} className="relative overflow-hidden rounded-[2.2rem] border border-amber-200/15 bg-[linear-gradient(180deg,rgba(36,17,7,0.82),rgba(9,10,20,0.92))] p-4 shadow-[0_0_120px_rgba(251,191,36,0.1)] backdrop-blur-2xl sm:p-6">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_22%_18%,rgba(251,191,36,0.18),transparent_26%),radial-gradient(circle_at_84%_14%,rgba(255,255,255,0.22),transparent_18%),linear-gradient(180deg,rgba(255,255,255,0.04),transparent_40%)]" />
-      <div className="recognition-panel relative min-h-[34rem] overflow-hidden rounded-[1.8rem] border border-white/10 bg-[#090b14]/50 p-5 sm:p-7">
-        {/* Real image representing the award moment */}
-        <img 
-          src={awardImage} 
-          className="absolute inset-0 w-full h-full object-cover select-none pointer-events-none transition-transform duration-700 ease-out hover:scale-105"
-          style={{ filter: "brightness(0.7) contrast(1.1) saturate(1.05)" }}
-          alt="Awarded by the Prime Minister of India"
-        />
-        {/* Futuristic atmospheric overlays */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#02030a]/90 via-black/20 to-[#02030a]/40" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(34,211,238,0.15),transparent_60%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_80%,rgba(251,191,36,0.15),transparent_60%)]" />
+      <div className="recognition-panel relative flex flex-col sm:block min-h-0 sm:min-h-[34rem] overflow-hidden rounded-[1.8rem] border border-white/10 bg-[#090b14]/50 p-5 sm:p-7">
         
-        {/* Pill Badge */}
-        <div className="absolute left-5 top-5 rounded-full border border-amber-300/20 bg-black/60 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.32em] text-amber-200/90 backdrop-blur-md shadow-[0_0_15px_rgba(251,191,36,0.1)]">
+        {/* Real image representing the award moment */}
+        <div className="relative w-full aspect-video sm:absolute sm:inset-0 sm:h-full sm:aspect-none overflow-hidden rounded-xl sm:rounded-none">
+          <img 
+            src={awardImage} 
+            className="w-full h-full object-cover select-none pointer-events-none transition-transform duration-700 ease-out hover:scale-105"
+            style={{ filter: "brightness(0.7) contrast(1.1) saturate(1.05)", objectPosition: "center 20%" }}
+            alt="Awarded by the Prime Minister of India"
+          />
+          {/* Futuristic atmospheric overlays */}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#02030a]/90 via-black/20 to-[#02030a]/40" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(34,211,238,0.15),transparent_60%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_80%,rgba(251,191,36,0.15),transparent_60%)]" />
+        </div>
+        
+        {/* Pill Badge (Desktop only) */}
+        <div className="absolute left-5 top-5 rounded-full border border-amber-300/20 bg-black/60 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.32em] text-amber-200/90 backdrop-blur-md shadow-[0_0_15px_rgba(251,191,36,0.1)] z-10 hidden sm:block">
           Official recognition moment
         </div>
 
         {/* Info panel */}
-        <div className="absolute bottom-5 right-5 left-5 sm:left-auto max-w-[20rem] rounded-[1.4rem] border border-white/15 bg-black/50 p-4 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
+        <div className="relative mt-5 sm:mt-0 sm:absolute sm:bottom-5 sm:right-5 max-w-full sm:max-w-[20rem] rounded-[1.4rem] border border-white/15 bg-black/50 p-4 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.5)] z-10">
+          {/* Pill Badge (Mobile only) */}
+          <div className="inline-block sm:hidden mb-3 rounded-full border border-amber-300/20 bg-black/60 px-3.5 py-1.5 text-[9px] font-bold uppercase tracking-[0.28em] text-amber-200/90 shadow-[0_0_15px_rgba(251,191,36,0.1)]">
+            Official recognition moment
+          </div>
           <p className="text-[10px] font-bold uppercase tracking-[0.34em] text-amber-200/80">USP</p>
           <p className="mt-3 text-xl font-semibold leading-tight tracking-[-0.05em] text-white">Awarded by the Prime Minister of India.</p>
           <p className="mt-3 text-xs leading-5 text-white/70">A rare validation point that adds prestige, trust, and founder credibility to the Ameego Labs story.</p>
