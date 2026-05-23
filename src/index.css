@@ -118,6 +118,92 @@ a {
   }
 }
 
+.bento-grid-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(34, 211, 238, 0.15), transparent 50%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.feature-card:hover .bento-grid-glow {
+  opacity: 1;
+}
+
+.feature-card-glow {
+  position: absolute;
+  inset: -2px;
+  border-radius: 2rem;
+  background: linear-gradient(135deg, transparent 40%, rgba(34, 211, 238, 0.3) 50%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.5s;
+  pointer-events: none;
+}
+
+.feature-card:hover .feature-card-glow {
+  opacity: 1;
+  animation: glow-rotate 4s linear infinite;
+}
+
+@keyframes glow-rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.scan-line {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent, rgba(34, 211, 238, 0.03), transparent);
+  background-size: 100% 4px;
+  animation: scan 8s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes scan {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+.holographic-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.02) 25%,
+    rgba(34, 211, 238, 0.05) 50%,
+    rgba(255, 255, 255, 0.02) 75%,
+    transparent 100%
+  );
+  background-size: 200% 200%;
+  opacity: 0;
+  transition: opacity 0.5s;
+  animation: shimmer 6s ease-in-out infinite;
+}
+
+.feature-card:hover .holographic-shimmer {
+  opacity: 1;
+}
+
+@keyframes shimmer {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
 @media (pointer: coarse) {
   .custom-cursor {
     display: none;

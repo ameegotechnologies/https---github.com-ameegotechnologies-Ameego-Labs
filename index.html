@@ -11,6 +11,312 @@
     <title>Ameego Labs | Future Digital Engineering Lab</title>
   </head>
   <body>
+    <!-- Preloader — shows instantly before React loads -->
+    <div id="preloader">
+      <div class="preloader-bg"></div>
+      <div class="preloader-grid"></div>
+      <div class="preloader-glow preloader-glow-1"></div>
+      <div class="preloader-glow preloader-glow-2"></div>
+      <div class="preloader-content">
+        <!-- Animated brand mark -->
+        <div class="preloader-logo">
+          <svg viewBox="0 0 120 120" width="72" height="72" aria-hidden="true">
+            <defs>
+              <linearGradient id="pl-stroke" x1="10" y1="8" x2="98" y2="102" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#8fefff" />
+                <stop offset="0.42" stop-color="#18b8ff" />
+                <stop offset="1" stop-color="#7c9bff" />
+              </linearGradient>
+            </defs>
+            <rect x="12" y="14" width="64" height="78" rx="10" fill="rgba(34,211,238,0.12)" />
+            <rect x="60" y="56" width="40" height="40" rx="6" fill="rgba(8,12,28,0.7)" />
+            <path class="preloader-logo-path"
+              d="M44 16c-16 0-30 12-30 29 0 9 4 17 10 24 8 10 11 15 13 24h23c2-9 5-14 13-24 6-7 10-15 10-24 0-17-14-29-29-29Z"
+              fill="none" stroke="url(#pl-stroke)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M36 81h28M38 92h24" stroke="#18b8ff" stroke-width="8" stroke-linecap="round" />
+            <circle cx="80" cy="76" r="18" fill="none" stroke="#18b8ff" stroke-width="8" />
+          </svg>
+        </div>
+        <!-- Brand name -->
+        <div class="preloader-brand">
+          <span class="preloader-brand-ameego">Ameego</span><span class="preloader-brand-labs">Labs</span>
+        </div>
+        <!-- Tagline -->
+        <div class="preloader-tagline">
+          <span>E</span><span>N</span><span>T</span><span>E</span><span>R</span><span>I</span><span>N</span><span>G</span>
+          <span>&nbsp;</span>
+          <span>T</span><span>H</span><span>E</span>
+          <span>&nbsp;</span>
+          <span>D</span><span>R</span><span>E</span><span>A</span><span>M</span><span>S</span><span>C</span><span>A</span><span>P</span><span>E</span>
+        </div>
+        <!-- Progress bar -->
+        <div class="preloader-progress-track">
+          <div class="preloader-progress-bar"></div>
+          <div class="preloader-progress-glow"></div>
+        </div>
+        <!-- Particle dots -->
+        <div class="preloader-particles">
+          <span class="pp" style="--px:12%;--py:18%;--pd:0s;--ps:14s"></span>
+          <span class="pp" style="--px:85%;--py:22%;--pd:0.5s;--ps:11s"></span>
+          <span class="pp" style="--px:28%;--py:75%;--pd:1s;--ps:13s"></span>
+          <span class="pp" style="--px:72%;--py:80%;--pd:1.5s;--ps:10s"></span>
+          <span class="pp" style="--px:50%;--py:10%;--pd:0.3s;--ps:12s"></span>
+          <span class="pp" style="--px:90%;--py:55%;--pd:0.8s;--ps:15s"></span>
+          <span class="pp" style="--px:8%;--py:60%;--pd:1.2s;--ps:9s"></span>
+          <span class="pp" style="--px:65%;--py:35%;--pd:0.7s;--ps:11s"></span>
+          <span class="pp" style="--px:38%;--py:90%;--pd:0.2s;--ps:14s"></span>
+          <span class="pp" style="--px:55%;--py:50%;--pd:1.8s;--ps:10s"></span>
+        </div>
+      </div>
+    </div>
+
+    <style>
+      /* ===== PRELOADER STYLES ===== */
+      #preloader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), visibility 0.8s;
+      }
+      #preloader.preloader-done {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .preloader-bg {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, #02030a 0%, #050713 46%, #03020a 100%);
+      }
+
+      .preloader-grid {
+        position: absolute;
+        inset: 0;
+        opacity: 0.14;
+        background-image:
+          linear-gradient(rgba(125,211,252,0.18) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(125,211,252,0.18) 1px, transparent 1px);
+        background-size: 82px 82px;
+        mask-image: radial-gradient(circle at center, black, transparent 78%);
+        -webkit-mask-image: radial-gradient(circle at center, black, transparent 78%);
+      }
+
+      .preloader-glow {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        animation: preloader-glow-pulse 4s ease-in-out infinite alternate;
+      }
+      .preloader-glow-1 {
+        width: 400px; height: 400px;
+        top: 20%; left: 30%;
+        background: radial-gradient(circle, rgba(34,211,238,0.25), transparent 70%);
+      }
+      .preloader-glow-2 {
+        width: 300px; height: 300px;
+        bottom: 15%; right: 25%;
+        background: radial-gradient(circle, rgba(139,92,246,0.2), transparent 70%);
+        animation-delay: 2s;
+      }
+
+      .preloader-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0;
+      }
+
+      /* Logo */
+      .preloader-logo {
+        width: 100px; height: 100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 24px;
+        border: 1px solid rgba(34,211,238,0.2);
+        background: rgba(34,211,238,0.05);
+        box-shadow: 0 0 60px rgba(34,211,238,0.3), 0 0 120px rgba(34,211,238,0.1);
+        animation: preloader-logo-float 3s ease-in-out infinite;
+        margin-bottom: 32px;
+      }
+      .preloader-logo-path {
+        stroke-dasharray: 300;
+        stroke-dashoffset: 300;
+        animation: preloader-draw 2.5s ease-in-out forwards, preloader-draw-loop 5s ease-in-out 2.5s infinite;
+      }
+
+      /* Brand name */
+      .preloader-brand {
+        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        font-size: clamp(2.4rem, 6vw, 3.6rem);
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        margin-bottom: 14px;
+        animation: preloader-fade-in 1s 0.4s both;
+      }
+      .preloader-brand-ameego {
+        background: linear-gradient(115deg, #ffffff 0%, #bff7ff 30%, #24c7ff 60%, #8b5cf6 100%);
+        background-size: 220% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: preloader-metallic 4s ease-in-out infinite;
+      }
+      .preloader-brand-labs {
+        color: #f1f5f9;
+      }
+
+      /* Tagline */
+      .preloader-tagline {
+        display: flex;
+        gap: 0;
+        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.52em;
+        text-transform: uppercase;
+        color: rgba(34,211,238,0.6);
+        margin-bottom: 40px;
+      }
+      .preloader-tagline span {
+        opacity: 0;
+        animation: preloader-letter-in 0.5s ease forwards;
+      }
+      .preloader-tagline span:nth-child(1) { animation-delay: 0.8s }
+      .preloader-tagline span:nth-child(2) { animation-delay: 0.85s }
+      .preloader-tagline span:nth-child(3) { animation-delay: 0.9s }
+      .preloader-tagline span:nth-child(4) { animation-delay: 0.95s }
+      .preloader-tagline span:nth-child(5) { animation-delay: 1.0s }
+      .preloader-tagline span:nth-child(6) { animation-delay: 1.05s }
+      .preloader-tagline span:nth-child(7) { animation-delay: 1.1s }
+      .preloader-tagline span:nth-child(8) { animation-delay: 1.15s }
+      .preloader-tagline span:nth-child(9) { animation-delay: 1.2s }
+      .preloader-tagline span:nth-child(10) { animation-delay: 1.25s }
+      .preloader-tagline span:nth-child(11) { animation-delay: 1.3s }
+      .preloader-tagline span:nth-child(12) { animation-delay: 1.35s }
+      .preloader-tagline span:nth-child(13) { animation-delay: 1.4s }
+      .preloader-tagline span:nth-child(14) { animation-delay: 1.45s }
+      .preloader-tagline span:nth-child(15) { animation-delay: 1.5s }
+      .preloader-tagline span:nth-child(16) { animation-delay: 1.55s }
+      .preloader-tagline span:nth-child(17) { animation-delay: 1.6s }
+      .preloader-tagline span:nth-child(18) { animation-delay: 1.65s }
+      .preloader-tagline span:nth-child(19) { animation-delay: 1.7s }
+      .preloader-tagline span:nth-child(20) { animation-delay: 1.75s }
+      .preloader-tagline span:nth-child(21) { animation-delay: 1.8s }
+      .preloader-tagline span:nth-child(22) { animation-delay: 1.85s }
+      .preloader-tagline span:nth-child(23) { animation-delay: 1.9s }
+
+      /* Progress bar */
+      .preloader-progress-track {
+        position: relative;
+        width: min(280px, 70vw);
+        height: 2px;
+        background: rgba(255,255,255,0.08);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      .preloader-progress-bar {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, #22d3ee, #8b5cf6, #22d3ee);
+        background-size: 200% 100%;
+        border-radius: 2px;
+        transform-origin: left;
+        animation: preloader-progress 2.8s cubic-bezier(0.16,1,0.3,1) forwards,
+                   preloader-progress-shimmer 1.5s linear infinite;
+      }
+      .preloader-progress-glow {
+        position: absolute;
+        top: -6px;
+        right: 0;
+        width: 20px;
+        height: 14px;
+        background: rgba(34,211,238,0.6);
+        border-radius: 50%;
+        filter: blur(8px);
+        animation: preloader-glow-move 2.8s cubic-bezier(0.16,1,0.3,1) forwards;
+      }
+
+      /* Particles */
+      .preloader-particles {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 1;
+      }
+      .pp {
+        position: absolute;
+        left: var(--px);
+        top: var(--py);
+        width: 2px; height: 2px;
+        border-radius: 50%;
+        background: rgba(34,211,238,0.7);
+        box-shadow: 0 0 12px rgba(34,211,238,0.8);
+        animation: preloader-particle var(--ps) ease-in-out var(--pd) infinite;
+      }
+
+      /* ===== KEYFRAMES ===== */
+      @keyframes preloader-draw {
+        to { stroke-dashoffset: 0; }
+      }
+      @keyframes preloader-draw-loop {
+        0%, 100% { stroke-dashoffset: 0; }
+        50% { stroke-dashoffset: 75; }
+      }
+      @keyframes preloader-logo-float {
+        0%, 100% { transform: translateY(0) scale(1); }
+        50% { transform: translateY(-8px) scale(1.04); }
+      }
+      @keyframes preloader-fade-in {
+        from { opacity: 0; transform: translateY(16px); filter: blur(8px); }
+        to { opacity: 1; transform: translateY(0); filter: blur(0px); }
+      }
+      @keyframes preloader-letter-in {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes preloader-metallic {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+      }
+      @keyframes preloader-progress {
+        from { transform: scaleX(0); }
+        to { transform: scaleX(1); }
+      }
+      @keyframes preloader-progress-shimmer {
+        from { background-position: 200% 0; }
+        to { background-position: -200% 0; }
+      }
+      @keyframes preloader-glow-move {
+        from { left: 0; }
+        to { left: calc(100% - 20px); }
+      }
+      @keyframes preloader-glow-pulse {
+        0% { transform: scale(0.9); opacity: 0.5; }
+        100% { transform: scale(1.15); opacity: 0.9; }
+      }
+      @keyframes preloader-particle {
+        0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.3; }
+        25% { transform: translate(15px, -25px) scale(1.5); opacity: 0.8; }
+        50% { transform: translate(-10px, -40px) scale(1); opacity: 0.4; }
+        75% { transform: translate(20px, -15px) scale(1.8); opacity: 0.7; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #preloader * {
+          animation-duration: 0.001ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.001ms !important;
+        }
+      }
+    </style>
+
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

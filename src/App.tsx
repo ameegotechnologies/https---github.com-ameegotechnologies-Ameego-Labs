@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { BrowserRouter, Routes, Route, Link, useLocation } from "react-router-dom";
 import Lenis from "lenis";
 import {
   AnimatePresence,
@@ -250,9 +251,34 @@ function useMousePosition() {
   return mouse;
 }
 
+function dismissPreloader() {
+  const preloader = document.getElementById("preloader");
+  if (!preloader) return;
+  preloader.classList.add("preloader-done");
+  setTimeout(() => preloader.remove(), 900);
+}
+
 function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<MainApp />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+        <Route path="/terms-of-service" element={<TermsOfServicePage />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+function MainApp() {
   useLenisSmoothScroll();
   const mouse = useMousePosition();
+
+  useEffect(() => {
+    // Always dismiss after 3s — guaranteed, no race conditions
+    const timer = setTimeout(dismissPreloader, 3000);
+    return () => clearTimeout(timer);
+  }, []);
   const rootStyle = {
     "--mouse-x": `${mouse.x}px`,
     "--mouse-y": `${mouse.y}px`,
@@ -267,6 +293,7 @@ function App() {
       <RecognitionUSP />
       <ServiceUniverse />
       <ProjectsShowcase />
+      <WhyTeamsChooseAmeego />
       <AutomationSystems />
       <DevOpsInfrastructure />
       <SaasEngineering />
@@ -384,7 +411,7 @@ function Hero() {
   const opacity = useTransform(scrollYProgress, [0, 0.82], [1, 0]);
 
   return (
-    <section ref={sectionRef} id="top" className="relative z-10 min-h-screen overflow-hidden px-5 py-5 sm:px-8 lg:px-10">
+    <section ref={sectionRef} id="top" className="relative z-10 min-h-screen px-5 py-5 sm:px-8 lg:px-10">
       <motion.nav initial={{ opacity: 0, y: -18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: luxuryEase }} className="relative z-30 flex items-center justify-between">
         <a href="#top" className="group flex items-center gap-3" aria-label="Ameego Labs home">
           <BrandMark />
@@ -1248,9 +1275,47 @@ function ContactExperience() {
             </button>
           </form>
         </div>
+        
+        <div className="mt-16 grid gap-8 lg:grid-cols-2">
+          <div className="space-y-6">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-6 backdrop-blur-xl">
+              <p className="text-xs font-bold uppercase tracking-[0.32em] text-cyan-100/70 mb-4">Corporate Office</p>
+              <p className="text-base leading-6 text-slate-200">3/38, Vinamra Khand<br />Gomti Nagar, Lucknow<br />Uttar Pradesh 226028<br />India</p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-6 backdrop-blur-xl">
+              <p className="text-xs font-bold uppercase tracking-[0.32em] text-cyan-100/70 mb-4">Registered Office</p>
+              <p className="text-base leading-6 text-slate-200">Ward No. 23, Town Hall<br />Ghazipur, Uttar Pradesh<br />India 233001</p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <a href="tel:+917007901057" className="rounded-2xl border border-white/10 bg-white/[0.035] p-5 backdrop-blur-xl transition hover:border-cyan-200/40 hover:bg-cyan-200/[0.03]">
+                <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-slate-400 mb-2">Phone</p>
+                <p className="text-base font-semibold tracking-[-0.03em] text-cyan-100">+91 7007 901 057</p>
+              </a>
+              <a href="mailto:info@ameegolabs.com" className="rounded-2xl border border-white/10 bg-white/[0.035] p-5 backdrop-blur-xl transition hover:border-cyan-200/40 hover:bg-cyan-200/[0.03]">
+                <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-slate-400 mb-2">Email</p>
+                <p className="text-base font-semibold tracking-[-0.03em] text-cyan-100">info@ameegolabs.com</p>
+              </a>
+            </div>
+          </div>
+          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035] backdrop-blur-xl">
+            <iframe 
+              src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d7118.716862525527!2d81.025197!3d26.860351000000005!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x399be2bca9a1186b%3A0x6936145b34a852ca!2sAmeego%20Labs%20Pvt%20Ltd!5e0!3m2!1sen!2sus!4v1779517386423!5m2!1sen!2sus" 
+              className="h-full w-full min-h-[400px] border-0"
+              allowFullScreen="" 
+              loading="lazy" 
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#02030a]/20 to-transparent" />
+          </div>
+        </div>
+        
         <footer className="mt-14 flex flex-col gap-5 border-t border-white/10 pt-7 text-xs uppercase tracking-[0.25em] text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <p>Ameego Labs</p>
           <p>AI. Cloud. Product. Automation.</p>
+          <div className="flex gap-6">
+            <Link to="/privacy-policy" className="transition hover:text-cyan-200">Privacy Policy</Link>
+            <Link to="/terms-of-service" className="transition hover:text-cyan-200">Terms of Service</Link>
+          </div>
         </footer>
       </div>
     </section>
@@ -1279,6 +1344,718 @@ function useEscape(onEscape: () => void) {
     window.addEventListener("keydown", keydown);
     return () => window.removeEventListener("keydown", keydown);
   }, [onEscape]);
+}
+
+type FeatureCard = {
+  id: string;
+  title: string;
+  description: string;
+  techLabels: string[];
+  iconSvg: string;
+  gradient: string;
+  size: "large" | "medium" | "small";
+  position: "left" | "center" | "right";
+};
+
+const features: FeatureCard[] = [
+  {
+    id: "rapid-deployment",
+    title: "Rapid Deployment",
+    description: "Ship production-ready systems in weeks, not months. Our deployment pipelines are engineered for velocity without compromising reliability.",
+    techLabels: ["CI/CD", "Zero-downtime", "Auto-scaling"],
+    iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>`,
+    gradient: "from-cyan-300 via-blue-500 to-violet-500",
+    size: "large",
+    position: "left",
+  },
+  {
+    id: "human-centered",
+    title: "Human-Centered UX",
+    description: "Interfaces that feel intuitive from first touch. Every interaction is designed around human behavior, not technical constraints.",
+    techLabels: ["Cognitive UX", "Micro-interactions", "Accessibility"],
+    iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+    gradient: "from-violet-300 via-fuchsia-500 to-cyan-300",
+    size: "medium",
+    position: "center",
+  },
+  {
+    id: "ai-augmented",
+    title: "AI-Augmented Systems",
+    description: "Intelligence woven into every layer. From predictive analytics to autonomous workflows, AI becomes a natural extension of your operations.",
+    techLabels: ["LLM integration", "Predictive", "Autonomous"],
+    iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"/><path d="M12 6v6l4 2"/></svg>`,
+    gradient: "from-sky-300 via-cyan-400 to-slate-200",
+    size: "large",
+    position: "right",
+  },
+  {
+    id: "enterprise-security",
+    title: "Enterprise Security",
+    description: "Military-grade protection built from day one. End-to-end encryption, compliance frameworks, and threat detection as standard practice.",
+    techLabels: ["SOC 2", "End-to-end encryption", "Zero-trust"],
+    iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+    gradient: "from-emerald-300 via-cyan-400 to-blue-500",
+    size: "medium",
+    position: "left",
+  },
+  {
+    id: "automation",
+    title: "Automation Infrastructure",
+    description: "Eliminate repetitive work with intelligent automation. From data pipelines to customer journeys, every process becomes self-optimizing.",
+    techLabels: ["RPA", "Workflow engines", "Self-healing"],
+    iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+    gradient: "from-amber-300 via-orange-400 to-red-400",
+    size: "medium",
+    position: "center",
+  },
+  {
+    id: "realtime-support",
+    title: "Real-Time Support",
+    description: "24/7 system intelligence that never sleeps. Proactive monitoring, instant diagnostics, and predictive issue resolution.",
+    techLabels: ["Live monitoring", "Auto-diagnostics", "Predictive alerts"],
+    iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>`,
+    gradient: "from-rose-300 via-pink-400 to-fuchsia-500",
+    size: "medium",
+    position: "right",
+  },
+];
+
+function WhyTeamsChooseAmeego() {
+  const ref = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const glowScale = useTransform(scrollYProgress, [0, 0.5, 1], [0.6, 1.2, 0.8]);
+  const gridRotate = useTransform(scrollYProgress, [0, 1], [-2, 2]);
+
+  return (
+    <section ref={ref} className="relative z-10 overflow-hidden bg-[#02030a] px-5 py-24 sm:px-8 lg:px-10 lg:py-36">
+      <motion.div style={{ scale: glowScale }} className="absolute left-1/2 top-1/2 h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full border border-cyan-200/15 bg-[radial-gradient(circle,rgba(34,211,238,0.12),transparent_58%)] blur-3xl" />
+      <NeuralNetworkBackground />
+      <div className="relative mx-auto max-w-[1500px]">
+        <motion.div 
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.9, ease: luxuryEase }}
+          className="mb-16 text-center"
+        >
+          <p className="text-xs font-bold uppercase tracking-[0.52em] text-cyan-200/80 mb-6">Why Teams Choose Ameego</p>
+          <h2 className="text-[clamp(3rem,8vw,9rem)] font-black uppercase leading-[0.82] tracking-[-0.1em] text-white">
+            Built for businesses that need speed, intelligence, reliability, and scalable digital systems.
+          </h2>
+        </motion.div>
+        <motion.div style={{ rotate: gridRotate }} className="grid gap-4 md:gap-6 lg:grid-cols-[1.2fr_0.8fr_1fr] lg:grid-rows-[auto_auto]">
+          {features.map((feature, index) => (
+            <FeatureCardComponent key={feature.id} feature={feature} index={index} />
+          ))}
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+function NeuralNetworkBackground() {
+  return (
+    <svg className="pointer-events-none absolute inset-0 opacity-20" viewBox="0 0 1000 800" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="neural-line" x1="0" y1="0" x2="1" y2="1">
+          <stop stopColor="#22d3ee" stopOpacity="0.1" />
+          <stop offset="0.5" stopColor="#38bdf8" stopOpacity="0.4" />
+          <stop offset="1" stopColor="#a78bfa" stopOpacity="0.1" />
+        </linearGradient>
+      </defs>
+      {[
+        "M100 400 C200 200 300 600 500 400 S800 200 900 400",
+        "M150 300 C250 150 350 450 550 300 S850 150 950 300",
+        "M100 500 C200 650 300 350 500 500 S800 650 900 500",
+        "M200 400 H800",
+        "M500 200 V600",
+      ].map((path, index) => (
+        <motion.path
+          key={path}
+          d={path}
+          stroke="url(#neural-line)"
+          strokeWidth="0.5"
+          fill="none"
+          initial={{ pathLength: 0, opacity: 0 }}
+          whileInView={{ pathLength: 1, opacity: 0.4 }}
+          viewport={{ once: true }}
+          transition={{ duration: 1.5, delay: index * 0.15 }}
+        />
+      ))}
+      {Array.from({ length: 24 }, (_, i) => {
+        const x = 100 + (i * 350) % 800;
+        const y = 150 + (i * 180) % 500;
+        return (
+          <motion.circle
+            key={`node-${i}`}
+            cx={x}
+            cy={y}
+            r="3"
+            fill="#22d3ee"
+            initial={{ opacity: 0, scale: 0 }}
+            whileInView={{ opacity: 0.6, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.3 + i * 0.05 }}
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
+function FeatureCardComponent({ feature, index }: { feature: FeatureCard; index: number }) {
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [isHovered, setIsHovered] = useState(false);
+
+  const handleMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (!cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    setMousePosition({
+      x: event.clientX - rect.left,
+      y: event.clientY - rect.top,
+    });
+  };
+
+  const sizeClasses = {
+    large: "lg:row-span-2",
+    medium: "lg:row-span-1",
+    small: "lg:row-span-1",
+  };
+
+  return (
+    <motion.div
+      ref={cardRef}
+      layoutId={`feature-${feature.id}`}
+      initial={{ opacity: 0, y: 60, rotateX: 12 }}
+      whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.9, delay: index * 0.1, ease: luxuryEase }}
+      whileHover={{ y: -8, scale: 1.02, rotateX: 4 }}
+      onHoverStart={() => setIsHovered(true)}
+      onHoverEnd={() => setIsHovered(false)}
+      onMouseMove={handleMouseMove}
+      className={`group relative overflow-hidden rounded-[1.8rem] border border-white/10 bg-white/[0.035] p-6 backdrop-blur-2xl ${sizeClasses[feature.size]} [transform-style:preserve-3d] transition-all duration-500 hover:border-cyan-200/40`}
+    >
+      <div className={`absolute inset-0 bg-gradient-to-br ${feature.gradient} opacity-10 transition-opacity duration-500 group-hover:opacity-20`} />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_var(--mouse-x)_var(--mouse-y),rgba(34,211,238,0.12),transparent_60%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" style={{ '--mouse-x': `${mousePosition}px`, '--mouse-y': `${mousePosition}px` } as CSSVars} />
+      
+        <div className="relative z-10 h-full flex flex-col">
+          <div className="mb-6 flex items-start justify-between">
+            <motion.div 
+              className="h-12 w-12 text-cyan-200"
+              dangerouslySetInnerHTML={{ __html: feature.iconSvg }}
+              animate={{ scale: isHovered ? 1.15 : 1, rotate: isHovered ? 5 : 0 }}
+              transition={{ type: "spring", stiffness: 400, damping: 25 }}
+              style={{ filter: `drop-shadow(0 0 ${isHovered ? 12 : 6}px rgba(34,211,238,${isHovered ? 0.6 : 0.3}))` }}
+            />
+            <div className="flex gap-2">
+              {feature.techLabels.slice(0, 2).map((label, i) => (
+                <span key={i} className="rounded-full border border-white/10 bg-black/30 px-3 py-1 text-[10px] font-mono uppercase tracking-[0.2em] text-cyan-100/60 backdrop-blur-sm">
+                  {label}
+                </span>
+              ))}
+            </div>
+          </div>
+        
+        <h3 className="text-2xl font-bold tracking-[-0.05em] text-white mb-3 group-hover:text-cyan-100 transition-colors duration-300">
+          {feature.title}
+        </h3>
+        
+        <p className="text-sm leading-6 text-slate-300 mb-6 flex-grow">
+          {feature.description}
+        </p>
+        
+        <div className="space-y-3">
+          <div className="h-px w-full bg-gradient-to-r from-white/10 via-cyan-200/30 to-transparent" />
+          <div className="flex flex-wrap gap-2">
+            {feature.techLabels.map((label, i) => (
+              <motion.span
+                key={i}
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 0.7, x: 0 }}
+                transition={{ delay: 0.2 + i * 0.08 }}
+                className="text-[10px] font-mono uppercase tracking-[0.18em] text-slate-400"
+              >
+                {label}
+              </motion.span>
+            ))}
+          </div>
+        </div>
+        
+        <motion.div 
+          className="absolute inset-x-6 bottom-6 flex items-center gap-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          initial={{ y: 10 }}
+          animate={{ y: isHovered ? 0 : 10 }}
+        >
+          <span className="h-px flex-grow bg-gradient-to-r from-cyan-200/50 to-transparent" />
+          <span className="text-[10px] font-mono uppercase tracking-[0.28em] text-cyan-200">Explore system</span>
+          <span className="text-cyan-200">→</span>
+        </motion.div>
+      </div>
+      
+      <motion.div 
+        className={`absolute inset-0 rounded-[1.8rem] bg-gradient-to-r ${feature.gradient} opacity-0 blur-xl transition-opacity duration-500`}
+        animate={{ opacity: isHovered ? 0.08 : 0 }}
+      />
+      
+      <div className="pointer-events-none absolute inset-0 rounded-[1.8rem] border border-transparent transition-all duration-500 group-hover:border-cyan-200/30" />
+      
+      <motion.div 
+        className="absolute inset-0 rounded-[1.8rem] bg-gradient-to-br from-white/5 to-transparent opacity-0 transition-opacity duration-300"
+        animate={{ opacity: isHovered ? 1 : 0 }}
+      />
+    </motion.div>
+  );
+}
+
+function PrivacyPolicyPage() {
+  useLenisSmoothScroll();
+
+  return (
+    <main className="relative overflow-clip bg-[#02030a] text-white selection:bg-cyan-300 selection:text-[#02030a]">
+      <DreamscapeBackground />
+      <div className="relative z-10 px-5 py-24 sm:px-8 lg:px-10">
+        <div className="mx-auto max-w-4xl">
+          <Link to="/" className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.32em] text-cyan-200/80 hover:text-cyan-100 transition mb-8">
+            <span>←</span> Back to Home
+          </Link>
+          
+          <motion.div 
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: luxuryEase }}
+            className="mb-8"
+          >
+            <h1 className="text-[clamp(2.5rem,6vw,5rem)] font-black uppercase leading-[0.82] tracking-[-0.08em] text-white mb-4">
+              Privacy Policy
+            </h1>
+            <p className="text-sm font-semibold uppercase tracking-[0.32em] text-cyan-100/70">Ameego Labs Pvt Ltd</p>
+          </motion.div>
+
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.1, ease: luxuryEase }}
+            className="mb-12 rounded-2xl border border-white/10 bg-white/[0.035] p-6 backdrop-blur-xl"
+          >
+            <p className="text-base leading-7 text-slate-300">
+              This is the company-wide privacy policy for Ameego Labs Pvt Ltd. It covers principles and practices that apply across all our products. For product-specific data practices (such as Google API usage), select a product from the sidebar.
+            </p>
+            <p className="mt-4 text-sm font-mono uppercase tracking-[0.18em] text-cyan-100/60">Last updated: April 13, 2026</p>
+          </motion.div>
+
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.2, ease: luxuryEase }}
+            className="space-y-8"
+          >
+            <PolicySection number="1" title="About Ameego Labs">
+              <p className="text-base leading-7 text-slate-300 mb-4">
+                Ameego Labs Pvt Ltd is a software company based in Lucknow, Uttar Pradesh, India. We develop and operate multiple software products and services for businesses, educational institutions, and individual users. Our products include, but are not limited to:
+              </p>
+              <ul className="space-y-2 text-base leading-6 text-slate-300 ml-6">
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span><strong>Ameego Nexus</strong> — Social media management and automation platform</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span><strong>ReviewMagic</strong> — Google Business Profile management and review automation</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span><strong>AmeeGo eSchool</strong> — School ERP and management system</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span><strong>Video Marketing</strong> — Video content management platform (upcoming)</span>
+                </li>
+              </ul>
+              <p className="mt-4 text-base leading-7 text-slate-300">
+                This policy covers general data practices for all products. Each product may collect additional data specific to its features — see the relevant product tab in the sidebar for details.
+              </p>
+            </PolicySection>
+
+            <PolicySection number="2" title="Information We Collect">
+              <h3 className="text-lg font-semibold tracking-[-0.04em] text-cyan-100 mb-3">Account Information</h3>
+              <p className="text-base leading-7 text-slate-300 mb-6">
+                Name, email address, organization name, address, phone number, and billing details when you register for any Ameego Labs product.
+              </p>
+              
+              <h3 className="text-lg font-semibold tracking-[-0.04em] text-cyan-100 mb-3">Usage Data</h3>
+              <p className="text-base leading-7 text-slate-300 mb-6">
+                IP address, browser type, device information, pages visited, features used, timestamps, and session data — collected via server logs and analytics tools.
+              </p>
+              
+              <h3 className="text-lg font-semibold tracking-[-0.04em] text-cyan-100 mb-3">Communications</h3>
+              <p className="text-base leading-7 text-slate-300 mb-6">
+                Messages you send us via email, contact forms, or support tickets.
+              </p>
+              
+              <h3 className="text-lg font-semibold tracking-[-0.04em] text-cyan-100 mb-3">Product-Specific Data</h3>
+              <p className="text-base leading-7 text-slate-300">
+                Each product may collect additional data as described in the product-specific sections (see sidebar). For example, Ameego Nexus collects connected social media account data; ReviewMagic collects Google Business Profile data via Google OAuth.
+              </p>
+            </PolicySection>
+
+            <PolicySection number="3" title="How We Use Your Information">
+              <ul className="space-y-3 text-base leading-6 text-slate-300 ml-6">
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span>To provide, operate, and maintain our products and services.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span>To authenticate users and manage accounts securely.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span>To process payments and subscriptions.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span>To respond to support inquiries and feedback.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span>To analyze usage patterns and improve product features.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span>To send transactional notifications (e.g., billing receipts, security alerts).</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span>To send marketing communications where you have given consent (you can opt out at any time).</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span>To comply with legal obligations.</span>
+                </li>
+              </ul>
+            </PolicySection>
+
+            <PolicySection number="4" title="Data Sharing">
+              <p className="text-base leading-7 text-slate-300 mb-6">
+                We do not sell, rent, or trade your personal data. We may share limited information with:
+              </p>
+              <div className="overflow-hidden rounded-xl border border-white/10">
+                <table className="w-full text-left">
+                  <thead className="bg-white/5">
+                    <tr>
+                      <th className="px-4 py-3 text-xs font-bold uppercase tracking-[0.2em] text-cyan-100">Recipient</th>
+                      <th className="px-4 py-3 text-xs font-bold uppercase tracking-[0.2em] text-cyan-100">Purpose</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/10">
+                    <tr>
+                      <td className="px-4 py-3 text-sm text-slate-200">Cloud hosting providers</td>
+                      <td className="px-4 py-3 text-sm text-slate-300">To store and process data on our behalf (under data processing agreements)</td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-3 text-sm text-slate-200">Payment processors</td>
+                      <td className="px-4 py-3 text-sm text-slate-300">To process subscription payments securely</td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-3 text-sm text-slate-200">Analytics services</td>
+                      <td className="px-4 py-3 text-sm text-slate-300">Aggregated, anonymized usage analytics only</td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-3 text-sm text-slate-200">Third-party platforms you connect</td>
+                      <td className="px-4 py-3 text-sm text-slate-300">Only data you explicitly authorize through OAuth or API connections (e.g., Google, social networks)</td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-3 text-sm text-slate-200">Law enforcement or regulators</td>
+                      <td className="px-4 py-3 text-sm text-slate-300">Only when legally required under applicable Indian law or court order</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </PolicySection>
+
+            <PolicySection number="5" title="Data Security">
+              <p className="text-base leading-7 text-slate-300 mb-4">
+                We implement industry-standard security measures including:
+              </p>
+              <ul className="space-y-2 text-base leading-6 text-slate-300 ml-6">
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span>HTTPS / TLS encryption for all data in transit.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span>AES-256 encryption for sensitive data at rest (tokens, passwords).</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span>Role-based access controls — employees access only the data necessary for their role.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span>Regular security reviews and dependency updates.</span>
+                </li>
+              </ul>
+            </PolicySection>
+
+            <PolicySection number="6" title="Data Retention">
+              <p className="text-base leading-7 text-slate-300">
+                We retain your data for as long as your account is active, or as long as necessary to provide services, comply with legal obligations, resolve disputes, or enforce our agreements. Upon account deletion, personal data is removed within 30 days unless retention is required by law.
+              </p>
+            </PolicySection>
+
+            <PolicySection number="7" title="Your Rights">
+              <p className="text-base leading-7 text-slate-300 mb-4">
+                You have the right to:
+              </p>
+              <ul className="space-y-2 text-base leading-6 text-slate-300 ml-6">
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span><strong>Access</strong> — Request a copy of the data we hold about you.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span><strong>Correction</strong> — Update inaccurate or incomplete information by logging into your account or contacting us.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span><strong>Deletion</strong> — Request deletion of your account and personal data. Email info@ameegolabs.com with subject "Data Deletion Request".</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span><strong>Portability</strong> — Request your data in a machine-readable format.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span><strong>Objection</strong> — Object to processing of your data for marketing purposes at any time.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span><strong>Revoke Third-Party Access</strong> — Revoke any OAuth connection (Google, social networks) at any time via the respective platform's account settings.</span>
+                </li>
+              </ul>
+            </PolicySection>
+
+            <PolicySection number="8" title="Cookies & Tracking">
+              <p className="text-base leading-7 text-slate-300">
+                We use cookies for authentication (keeping you logged in), session management, and usage analytics. We do not use cookies for cross-site advertising or tracking. You can control cookie settings via your browser. Disabling authentication cookies may prevent you from logging in.
+              </p>
+            </PolicySection>
+
+            <PolicySection number="9" title="Children's Privacy">
+              <p className="text-base leading-7 text-slate-300">
+                Our products are intended for business use and are not directed at children under 18. We do not knowingly collect personal data from minors. If you believe a minor has provided us data, please contact us immediately.
+              </p>
+            </PolicySection>
+
+            <PolicySection number="10" title="Changes to This Policy">
+              <p className="text-base leading-7 text-slate-300">
+                We may update this Privacy Policy from time to time. Changes are posted here with a revised "Last Updated" date. Significant changes will be communicated via email or in-product notification. Continued use of any Ameego Labs product after changes are posted constitutes acceptance of the revised policy.
+              </p>
+            </PolicySection>
+
+            <PolicySection number="11" title="Contact Us">
+              <div className="rounded-xl border border-white/10 bg-white/[0.035] p-6 backdrop-blur-xl">
+                <p className="text-base font-semibold tracking-[-0.04em] text-white mb-2">Ameego Labs Pvt Ltd</p>
+                <p className="text-base leading-6 text-slate-300 mb-1">3/38 Vinamra Khand, Gomti Nagar, Lucknow</p>
+                <p className="text-base leading-6 text-slate-300 mb-1">Uttar Pradesh 226028, India</p>
+                <p className="text-base leading-6 text-slate-300 mb-4"><strong>Email:</strong> <a href="mailto:info@ameegolabs.com" className="text-cyan-200 hover:text-cyan-100 transition">info@ameegolabs.com</a></p>
+                <p className="text-base leading-6 text-slate-300 mb-1"><strong>Phone:</strong> <a href="tel:+917007901057" className="text-cyan-200 hover:text-cyan-100 transition">+91 7007 901 057</a></p>
+                <p className="text-base leading-6 text-slate-300"><strong>Website:</strong> ameegolabs.com</p>
+              </div>
+            </PolicySection>
+          </motion.div>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function TermsOfServicePage() {
+  useLenisSmoothScroll();
+
+  return (
+    <main className="relative overflow-clip bg-[#02030a] text-white selection:bg-cyan-300 selection:text-[#02030a]">
+      <DreamscapeBackground />
+      <div className="relative z-10 px-5 py-24 sm:px-8 lg:px-10">
+        <div className="mx-auto max-w-4xl">
+          <Link to="/" className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.32em] text-cyan-200/80 hover:text-cyan-100 transition mb-8">
+            <span>←</span> Back to Home
+          </Link>
+          
+          <motion.div 
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: luxuryEase }}
+            className="mb-8"
+          >
+            <h1 className="text-[clamp(2.5rem,6vw,5rem)] font-black uppercase leading-[0.82] tracking-[-0.08em] text-white mb-4">
+              Terms of Service
+            </h1>
+            <p className="text-sm font-semibold uppercase tracking-[0.32em] text-cyan-100/70">Ameego Labs Pvt Ltd</p>
+          </motion.div>
+
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.1, ease: luxuryEase }}
+            className="mb-12 rounded-2xl border border-white/10 bg-white/[0.035] p-6 backdrop-blur-xl"
+          >
+            <p className="text-base leading-7 text-slate-300">
+              These are the company-wide terms that apply to all Ameego Labs products and services. Product-specific terms (including Google API usage, acceptable use policies, and AI-feature terms) are in each product's tab in the sidebar.
+            </p>
+            <p className="mt-4 text-sm font-mono uppercase tracking-[0.18em] text-cyan-100/60">Last updated: April 13, 2026</p>
+          </motion.div>
+
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.2, ease: luxuryEase }}
+            className="space-y-8"
+          >
+            <PolicySection number="1" title="Agreement to Terms">
+              <p className="text-base leading-7 text-slate-300">
+                By accessing or using any product or service provided by Ameego Labs Pvt Ltd ("Company," "we," "us," or "our"), you agree to be bound by these Terms of Service. If you do not agree, do not use our services. These terms apply to all Ameego Labs products including Ameego Nexus, ReviewMagic, AmeeGo eSchool, and any future products.
+              </p>
+            </PolicySection>
+
+            <PolicySection number="2" title="Eligibility">
+              <p className="text-base leading-7 text-slate-300">
+                Our products are intended for business use by individuals who are at least 18 years old. By using our services, you represent that you have the authority to bind any organization you represent to these terms.
+              </p>
+            </PolicySection>
+
+            <PolicySection number="3" title="Account Registration">
+              <p className="text-base leading-7 text-slate-300">
+                You are responsible for maintaining the confidentiality of your account credentials and for all activity under your account. Notify us immediately at info@ameegolabs.com if you suspect unauthorized access.
+              </p>
+            </PolicySection>
+
+            <PolicySection number="4" title="Payments & Subscriptions">
+              <p className="text-base leading-7 text-slate-300">
+                If you purchase a subscription to any Ameego Labs product, you agree to pay the applicable fees at checkout. All payments are processed by third-party payment processors; their terms and privacy policies apply to payment transactions. Fees are non-refundable unless otherwise required by applicable law or stated in a product-specific offer.
+              </p>
+            </PolicySection>
+
+            <PolicySection number="5" title="Intellectual Property">
+              <p className="text-base leading-7 text-slate-300 mb-4">
+                All software, content, trademarks, logos, and product names belonging to Ameego Labs Pvt Ltd are the exclusive property of the company and are protected by applicable intellectual property laws. You may not reproduce, modify, or distribute our proprietary content without prior written permission.
+              </p>
+              <p className="text-base leading-7 text-slate-300">
+                Content you create using our products (posts, replies, documents) remains your intellectual property. By using our services, you grant Ameego Labs a limited license to process and store your content solely to provide the service.
+              </p>
+            </PolicySection>
+
+            <PolicySection number="6" title="Prohibited Conduct">
+              <p className="text-base leading-7 text-slate-300 mb-4">
+                You agree not to use any Ameego Labs product to:
+              </p>
+              <ul className="space-y-2 text-base leading-6 text-slate-300 ml-6">
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span>Violate any applicable law or regulation.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span>Infringe the intellectual property rights of any third party.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span>Transmit malware, viruses, or malicious code.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span>Attempt to gain unauthorized access to our systems or other users' accounts.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span>Use our services to spam, harass, or deceive any person or organization.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span>Resell, sublicense, or white-label our services without written authorization.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-cyan-200 mt-1">→</span>
+                  <span>Scrape, harvest, or extract data from our platforms in an unauthorized manner.</span>
+                </li>
+              </ul>
+              <p className="mt-4 text-base leading-7 text-slate-300">
+                Product-specific prohibited conduct (e.g., fake reviews) is detailed in each product's tab.
+              </p>
+            </PolicySection>
+
+            <PolicySection number="7" title="Cookies">
+              <p className="text-base leading-7 text-slate-300">
+                We use cookies for authentication, session management, and analytics. By using our services, you consent to cookies as described in our Privacy Policy.
+              </p>
+            </PolicySection>
+
+            <PolicySection number="8" title="Disclaimer of Warranties">
+              <p className="text-base leading-7 text-slate-300">
+                Our services are provided "as is" and "as available" without warranties of any kind, express or implied, including fitness for a particular purpose, merchantability, or uninterrupted service. We do not warrant that our services will be error-free or that results obtained from them will be accurate.
+              </p>
+            </PolicySection>
+
+            <PolicySection number="9" title="Limitation of Liability">
+              <p className="text-base leading-7 text-slate-300">
+                To the maximum extent permitted by applicable law, Ameego Labs Pvt Ltd shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use of any of our products or services. Our total aggregate liability for any claim shall not exceed the total amount you paid us in the twelve months preceding the claim.
+              </p>
+            </PolicySection>
+
+            <PolicySection number="10" title="Indemnification">
+              <p className="text-base leading-7 text-slate-300">
+                You agree to indemnify and hold harmless Ameego Labs Pvt Ltd, its officers, directors, employees, and agents from any claims, liabilities, damages, and expenses (including legal fees) arising from your use of our services, your violation of these Terms, or your infringement of any third-party rights.
+              </p>
+            </PolicySection>
+
+            <PolicySection number="11" title="Changes to Terms">
+              <p className="text-base leading-7 text-slate-300">
+                We may update these Terms from time to time. Continued use of any Ameego Labs product after changes are posted constitutes acceptance of the revised Terms. Significant changes will be notified via email or in-product notice.
+              </p>
+            </PolicySection>
+
+            <PolicySection number="12" title="Governing Law">
+              <p className="text-base leading-7 text-slate-300">
+                These Terms are governed by the laws of India. Any disputes shall be subject to the exclusive jurisdiction of the courts in Lucknow, Uttar Pradesh, India.
+              </p>
+            </PolicySection>
+
+            <PolicySection number="13" title="Severability & Waiver">
+              <p className="text-base leading-7 text-slate-300">
+                If any provision of these Terms is found invalid, the remaining provisions continue in full force. Failure to enforce any right does not constitute a waiver of that right.
+              </p>
+            </PolicySection>
+
+            <PolicySection number="14" title="Contact">
+              <div className="rounded-xl border border-white/10 bg-white/[0.035] p-6 backdrop-blur-xl">
+                <p className="text-base font-semibold tracking-[-0.04em] text-white mb-2">Ameego Labs Pvt Ltd</p>
+                <p className="text-base leading-6 text-slate-300 mb-1">3/38 Vinamra Khand, Gomti Nagar, Lucknow</p>
+                <p className="text-base leading-6 text-slate-300 mb-1">Uttar Pradesh 226028, India</p>
+                <p className="text-base leading-6 text-slate-300 mb-4"><strong>Email:</strong> <a href="mailto:info@ameegolabs.com" className="text-cyan-200 hover:text-cyan-100 transition">info@ameegolabs.com</a></p>
+                <p className="text-base leading-6 text-slate-300"><strong>Phone:</strong> <a href="tel:+917007901057" className="text-cyan-200 hover:text-cyan-100 transition">+91 7007 901 057</a></p>
+              </div>
+            </PolicySection>
+          </motion.div>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function PolicySection({ number, title, children }: { number: number; title: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-6 backdrop-blur-xl">
+      <div className="flex items-center gap-4 mb-4">
+        <span className="flex h-10 w-10 items-center justify-center rounded-full border border-cyan-200/30 bg-cyan-200/5 text-lg font-bold text-cyan-100">
+          {number}
+        </span>
+        <h2 className="text-xl font-semibold tracking-[-0.04em] text-white">{title}</h2>
+      </div>
+      <div className="text-slate-300">{children}</div>
+    </div>
+  );
 }
 
 export default App;
