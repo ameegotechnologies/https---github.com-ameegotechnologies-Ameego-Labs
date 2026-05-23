@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  background: #02030a;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  text-rendering: geometricPrecision;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: #02030a;
+  scroll-behavior: auto;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  overflow-x: hidden;
+  background: #02030a;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.grain-overlay {
+  opacity: 0.2;
+  mix-blend-mode: screen;
+  background-image:
+    radial-gradient(circle at 17% 29%, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px),
+    radial-gradient(circle at 71% 63%, rgba(255, 255, 255, 0.055) 0 1px, transparent 1px),
+    radial-gradient(circle at 39% 81%, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px);
+  background-size: 127px 127px, 181px 181px, 211px 211px;
+}
+
+.metallic-text {
+  color: transparent;
+  background-image: linear-gradient(115deg, #ffffff 0%, #bff7ff 16%, #24c7ff 34%, #f8fbff 49%, #8b5cf6 70%, #f8fbff 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 34px rgba(34, 211, 238, 0.24));
+  animation: metallic-shift 8s ease-in-out infinite;
+}
+
+.hero-core {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(34, 211, 238, 0.34), transparent 58%),
+    conic-gradient(from 180deg, transparent, rgba(34, 211, 238, 0.36), transparent, rgba(139, 92, 246, 0.32), transparent);
+  box-shadow:
+    inset 0 0 80px rgba(255, 255, 255, 0.08),
+    0 0 120px rgba(14, 165, 233, 0.2);
+}
+
+.particle-dot {
+  animation-name: particle-float;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.signal-bar {
+  animation: signal-pulse 1.7s ease-in-out infinite;
+  transform-origin: bottom;
+}
+
+@keyframes metallic-shift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes particle-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -34px, 0) scale(1.9);
+  }
+}
+
+@keyframes signal-pulse {
+  0%,
+  100% {
+    transform: scaleY(0.56);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scaleY(1.08);
+    opacity: 0.92;
+  }
+}
+
+@media (pointer: coarse) {
+  .custom-cursor {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
