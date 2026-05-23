@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { BrowserRouter, Routes, Route, Link, useLocation } from "react-router-dom";
 import Lenis from "lenis";
+import awardImage from "./public/award1.jpg";
+import logoImage from "./public/logo.jpeg";
 import {
   AnimatePresence,
   motion,
@@ -460,30 +462,8 @@ function Hero() {
 
 function BrandMark() {
   return (
-    <span className="relative flex h-12 w-12 items-center justify-center rounded-2xl border border-cyan-200/20 bg-cyan-200/5 shadow-[0_0_42px_rgba(34,211,238,0.28)]">
-      <svg viewBox="0 0 120 120" className="h-10 w-10 overflow-visible" aria-hidden="true">
-        <defs>
-          <linearGradient id="ameego-logo-stroke" x1="10" y1="8" x2="98" y2="102" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#8fefff" />
-            <stop offset="0.42" stopColor="#18b8ff" />
-            <stop offset="1" stopColor="#7c9bff" />
-          </linearGradient>
-        </defs>
-        <rect x="12" y="14" width="64" height="78" rx="10" fill="rgba(34,211,238,0.12)" />
-        <rect x="60" y="56" width="40" height="40" rx="6" fill="rgba(8,12,28,0.7)" />
-        <motion.path
-          d="M44 16c-16 0-30 12-30 29 0 9 4 17 10 24 8 10 11 15 13 24h23c2-9 5-14 13-24 6-7 10-15 10-24 0-17-14-29-29-29Z"
-          fill="none"
-          stroke="url(#ameego-logo-stroke)"
-          strokeWidth="8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          animate={{ pathLength: [0.75, 1, 0.75] }}
-          transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <path d="M36 81h28M38 92h24" stroke="#18b8ff" strokeWidth="8" strokeLinecap="round" />
-        <circle cx="80" cy="76" r="18" fill="none" stroke="#18b8ff" strokeWidth="8" />
-      </svg>
+    <span className="relative flex h-12 w-12 items-center justify-center rounded-2xl border border-cyan-200/20 bg-cyan-200/5 shadow-[0_0_42px_rgba(34,211,238,0.28)] overflow-hidden">
+      <img src={logoImage} className="h-full w-full object-cover rounded-2xl" alt="Ameego Labs Logo" />
     </span>
   );
 }
@@ -571,7 +551,7 @@ function MagneticButton({ href, children, variant = "primary" }: { href: string;
 function About() {
   const ref = useRef<HTMLElement | null>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const titleX = useTransform(scrollYProgress, [0, 1], ["-8%", "8%"]);
+  const titleX = useTransform(scrollYProgress, [0, 1], ["-8%", "-2%"]);
   const glowScale = useTransform(scrollYProgress, [0, 0.5, 1], [0.8, 1.25, 0.9]);
 
   return (
@@ -659,27 +639,29 @@ function RecognitionMomentVisual() {
   return (
     <motion.div initial={{ opacity: 0, y: 40, scale: 0.96 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true, amount: 0.35 }} transition={{ duration: 1, ease: luxuryEase }} className="relative overflow-hidden rounded-[2.2rem] border border-amber-200/15 bg-[linear-gradient(180deg,rgba(36,17,7,0.82),rgba(9,10,20,0.92))] p-4 shadow-[0_0_120px_rgba(251,191,36,0.1)] backdrop-blur-2xl sm:p-6">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_22%_18%,rgba(251,191,36,0.18),transparent_26%),radial-gradient(circle_at_84%_14%,rgba(255,255,255,0.22),transparent_18%),linear-gradient(180deg,rgba(255,255,255,0.04),transparent_40%)]" />
-      <div className="recognition-panel relative min-h-[34rem] overflow-hidden rounded-[1.8rem] border border-white/10 bg-[linear-gradient(90deg,rgba(164,97,39,0.88),rgba(214,158,84,0.92)_18%,rgba(212,165,116,0.9)_38%,rgba(188,129,72,0.92)_58%,rgba(227,198,165,0.88)_100%)] p-5 sm:p-7">
-        <div className="absolute inset-y-0 left-[17%] w-[7%] rounded-full bg-white/10 blur-[2px]" />
-        <div className="absolute inset-y-0 left-[31%] w-[32%] bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(255,255,255,0.02))]" />
-        <div className="absolute inset-y-0 right-0 w-[33%] bg-[linear-gradient(180deg,rgba(255,255,255,0.18),rgba(255,255,255,0.04))]" />
-        <div className="absolute left-[10%] top-[20%] h-[54%] w-[22%] rounded-[999px] bg-[#111318]/95" />
-        <div className="absolute left-[7%] top-[23%] h-[13%] w-[14%] rounded-full bg-[#111318]/95" />
-        <div className="absolute left-[18%] top-[48%] h-[23%] w-[13%] rounded-[2rem] bg-[#111318]/95" />
-        <div className="absolute left-[22%] top-[56%] h-[8%] w-[26%] origin-left rotate-[12deg] rounded-full bg-[#111318]/95" />
-        <div className="absolute right-[10%] top-[16%] h-[68%] w-[31%] rounded-[3rem] bg-[linear-gradient(180deg,rgba(255,255,255,0.95),rgba(249,245,236,0.86))] shadow-[0_30px_80px_rgba(255,255,255,0.12)]" />
-        <div className="absolute right-[24%] top-[30%] h-[9%] w-[14%] origin-left -rotate-[22deg] rounded-full bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(244,237,226,0.82))]" />
-        <div className="absolute left-[41%] top-[54%] h-[6.5%] w-[15%] origin-left rotate-[10deg] rounded-full bg-[#e7d6bd]" />
-        <div className="absolute left-[47%] top-[55%] h-[6.5%] w-[10%] origin-left rotate-[8deg] rounded-full bg-[#cfac82]" />
-        <div className="absolute right-[20%] top-[18%] h-[10%] w-[10%] rounded-full bg-[#f3ede2]" />
-        <div className="absolute left-[11%] top-[8%] h-[10%] w-[12%] rounded-2xl border border-white/15 bg-white/15" />
-        <div className="absolute left-[12%] top-[84%] rounded-full border border-white/10 bg-black/25 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.32em] text-amber-50/90 backdrop-blur-md">
+      <div className="recognition-panel relative min-h-[34rem] overflow-hidden rounded-[1.8rem] border border-white/10 bg-[#090b14]/50 p-5 sm:p-7">
+        {/* Real image representing the award moment */}
+        <img 
+          src={awardImage} 
+          className="absolute inset-0 w-full h-full object-cover select-none pointer-events-none transition-transform duration-700 ease-out hover:scale-105"
+          style={{ filter: "brightness(0.7) contrast(1.1) saturate(1.05)" }}
+          alt="Awarded by the Prime Minister of India"
+        />
+        {/* Futuristic atmospheric overlays */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#02030a]/90 via-black/20 to-[#02030a]/40" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(34,211,238,0.15),transparent_60%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_80%,rgba(251,191,36,0.15),transparent_60%)]" />
+        
+        {/* Pill Badge */}
+        <div className="absolute left-5 top-5 rounded-full border border-amber-300/20 bg-black/60 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.32em] text-amber-200/90 backdrop-blur-md shadow-[0_0_15px_rgba(251,191,36,0.1)]">
           Official recognition moment
         </div>
-        <div className="absolute bottom-5 right-5 max-w-[18rem] rounded-[1.4rem] border border-white/15 bg-black/25 p-4 backdrop-blur-xl">
-          <p className="text-[10px] font-bold uppercase tracking-[0.34em] text-amber-100/70">USP</p>
+
+        {/* Info panel */}
+        <div className="absolute bottom-5 right-5 left-5 sm:left-auto max-w-[20rem] rounded-[1.4rem] border border-white/15 bg-black/50 p-4 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.34em] text-amber-200/80">USP</p>
           <p className="mt-3 text-xl font-semibold leading-tight tracking-[-0.05em] text-white">Awarded by the Prime Minister of India.</p>
-          <p className="mt-3 text-sm leading-6 text-white/75">A rare validation point that adds prestige, trust, and founder credibility to the Ameego Labs story.</p>
+          <p className="mt-3 text-xs leading-5 text-white/70">A rare validation point that adds prestige, trust, and founder credibility to the Ameego Labs story.</p>
         </div>
       </div>
     </motion.div>

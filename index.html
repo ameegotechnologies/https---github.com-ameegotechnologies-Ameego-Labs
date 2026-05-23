@@ -20,22 +20,7 @@
       <div class="preloader-content">
         <!-- Animated brand mark -->
         <div class="preloader-logo">
-          <svg viewBox="0 0 120 120" width="72" height="72" aria-hidden="true">
-            <defs>
-              <linearGradient id="pl-stroke" x1="10" y1="8" x2="98" y2="102" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#8fefff" />
-                <stop offset="0.42" stop-color="#18b8ff" />
-                <stop offset="1" stop-color="#7c9bff" />
-              </linearGradient>
-            </defs>
-            <rect x="12" y="14" width="64" height="78" rx="10" fill="rgba(34,211,238,0.12)" />
-            <rect x="60" y="56" width="40" height="40" rx="6" fill="rgba(8,12,28,0.7)" />
-            <path class="preloader-logo-path"
-              d="M44 16c-16 0-30 12-30 29 0 9 4 17 10 24 8 10 11 15 13 24h23c2-9 5-14 13-24 6-7 10-15 10-24 0-17-14-29-29-29Z"
-              fill="none" stroke="url(#pl-stroke)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M36 81h28M38 92h24" stroke="#18b8ff" stroke-width="8" stroke-linecap="round" />
-            <circle cx="80" cy="76" r="18" fill="none" stroke="#18b8ff" stroke-width="8" />
-          </svg>
+          <img src="src/public/logo.jpeg" alt="Ameego Labs Logo" style="width: 100%; height: 100%; object-fit: cover;" />
         </div>
         <!-- Brand name -->
         <div class="preloader-brand">
@@ -144,6 +129,7 @@
         box-shadow: 0 0 60px rgba(34,211,238,0.3), 0 0 120px rgba(34,211,238,0.1);
         animation: preloader-logo-float 3s ease-in-out infinite;
         margin-bottom: 32px;
+        overflow: hidden;
       }
       .preloader-logo-path {
         stroke-dasharray: 300;
